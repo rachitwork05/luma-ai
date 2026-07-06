@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign Up | LUMA AI</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body data-logged-in="false">
+
+    {% include "_nav.html" %}
+
+    <div class="container auth-page">
+
+        <div class="auth-card">
+
+            <h1>Join LUMA AI ✨</h1>
+            <p class="auth-subtitle">Track your watchlist, mark things watched, and log your progress.</p>
+
+            {% if error %}
+            <div class="auth-error">{{ error }}</div>
+            {% endif %}
+
+            <form method="POST" class="auth-form">
+
+                <label>Username</label>
+                <input type="text" name="username" value="{{ username or '' }}" minlength="3" required autofocus>
+
+                <label>Email</label>
+                <input type="email" name="email" value="{{ email or '' }}" required>
+
+                <label>Password</label>
+                <input type="password" name="password" minlength="6" required>
+                <span class="auth-hint">At least 6 characters</span>
+
+                <button type="submit" class="auth-submit">Create Account</button>
+
+            </form>
+
+            <p class="auth-switch">Already have an account? <a href="{{ url_for('login') }}">Log in</a></p>
+
+        </div>
+
+    </div>
+
+</body>
+
+</html>

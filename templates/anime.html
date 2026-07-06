@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LUMA AI — Anime</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body data-logged-in="{{ 'true' if current_user else 'false' }}">
+
+    {% include "_nav.html" %}
+
+    <div class="container">
+
+        <!-- Header -->
+        <header>
+            <h1>⛩️ LUMA AI</h1>
+            <p>Discover Anime You'll Love with Artificial Intelligence</p>
+        </header>
+
+        <!-- Search Box -->
+
+        <section class="search-box">
+
+            <form action="/anime/recommend" data-search-url="/anime/search" method="POST" class="recommend-form">
+
+                <div class="search-wrap">
+
+                    <input
+                        type="text"
+                        name="query"
+                        class="movie-search-input"
+                        placeholder="Search anime like Naruto, Attack on Titan, One Piece..."
+                        value="{{ anime if anime else '' }}"
+                        autocomplete="off"
+                        required>
+
+                    <div class="suggestions"></div>
+
+                </div>
+
+                <button type="submit" class="recommend-btn">
+
+                    <span class="btn-label">🔍 Search</span>
+                    <span class="btn-spinner" aria-hidden="true"></span>
+
+                </button>
+
+            </form>
+
+        </section>
+
+        <div class="stats">
+
+    <div class="stat-card">
+        <h2>🎬</h2>
+        <h3 class="counter" data-target="{{ total_anime }}">0</h3>
+        <p>Total Anime</p>
+    </div>
+
+    <div class="stat-card">
+        <h2>🌍</h2>
+        <h3 class="counter" data-target="{{ total_languages }}">0</h3>
+        <p>Languages</p>
+    </div>
+
+    <div class="stat-card">
+        <h2>🎭</h2>
+        <h3 class="counter" data-target="{{ total_genres }}">0</h3>
+        <p>Genres</p>
+    </div>
+
+    <div class="stat-card">
+        <h2>⭐</h2>
+        <h3 class="counter" data-target="{{ average_rating }}" data-decimal="1">0</h3>
+        <p>Average Rating</p>
+    </div>
+
+</div>
+
+        {% if not recommendations %}
+
+<section class="top-movies">
+
+    <h2>⛩️ Top Rated Anime</h2>
+
+    <div class="movie-grid reveal-grid">
+
+        {% for movie in top_anime %}
+
+        <div class="movie-card reveal-card">
+
+            <button
+                class="wishlist-btn"
+                data-content-type="anime"
+                data-id="{{ movie.id }}"
+                data-title="{{ movie.title }}"
+                data-poster="{{ movie.poster or '' }}"
+                aria-label="Add to wishlist"
+                onclick="event.preventDefault()">♡</button>
+
+            <a href="{{ url_for('anime_detail', anime_id=movie.id) }}" class="movie-card-link">
+
+            {% if movie.poster %}
+
+            <img
+                src="{{ movie.poster }}"
+                class="poster"
+                loading="lazy">
+
+            {% else %}
+
+            <div class="poster">
+                No Poster
+            </div>
+
+            {% endif %}
+
+            <div class="rating-ring" data-score="{{ movie.vote_average }}">
+                <svg viewBox="0 0 40 40">
+                    <circle class="ring-bg" cx="20" cy="20" r="17"></circle>
+                    <circle class="ring-fill" cx="20" cy="20" r="17"></circle>
+                </svg>
+                <span>{{ movie.vote_average }}</span>
+            </div>
+
+            <div class="movie-info">
+
+                <h3>{{ movie.title }}</h3>
+
+                <p>📅 {{ movie.release_year }}</p>
+
+            </div>
+
+            </a>
+
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+</section>
+
+        {% endif %}
+
+        <!-- Search Results -->
+        {% if recommendations %}
+
+        <section class="recommendation-section">
+
+            <h2>
+                Search Results for "{{ anime }}"
+            </h2>
+
+            <div class="movie-grid reveal-grid">
+
+                {% for movie in recommendations %}
+
+                {% if movie.title == "Movie Not Found" %}
+                <div class="movie-card reveal-card">
+                {% else %}
+                <div class="movie-card reveal-card{% if movie.is_match %} movie-card--match{% endif %}">
+
+                    <button
+                        class="wishlist-btn"
+                        data-content-type="anime"
+                        data-id="{{ movie.id }}"
+                        data-title="{{ movie.title }}"
+                        data-poster="{{ movie.poster or '' }}"
+                        aria-label="Add to wishlist">♡</button>
+
+                    {% if movie.is_match %}
+                    <span class="match-badge">🎯 Your Search</span>
+                    {% endif %}
+
+                    <a href="{{ url_for('anime_detail', anime_id=movie.id) }}" class="movie-card-link movie-card-link--inner">
+                {% endif %}
+
+                    <!-- Poster -->
+                    {% if movie.poster %}
+
+                    <img
+                        src="{{ movie.poster }}"
+                        alt="{{ movie.title }}"
+                        class="poster"
+                        loading="lazy">
+
+                    {% else %}
+
+                    <div class="poster">
+                        🎬 No Poster Available
+                    </div>
+
+                    {% endif %}
+
+                    <!-- Movie Details -->
+                    <div class="movie-info">
+
+                        <h3>{{ movie.title }}</h3>
+
+                        {% if movie.title == "Movie Not Found" %}
+
+                        <p class="error">
+                            Anime not found in the database.
+                            <br>
+                            Try another anime name.
+                        </p>
+
+                        {% else %}
+
+                        <div class="rating-ring rating-ring--inline" data-score="{{ movie.vote_average }}">
+                            <svg viewBox="0 0 40 40">
+                                <circle class="ring-bg" cx="20" cy="20" r="17"></circle>
+                                <circle class="ring-fill" cx="20" cy="20" r="17"></circle>
+                            </svg>
+                            <span>{{ movie.vote_average }}</span>
+                        </div>
+
+                        <p><strong>📅 Release Year:</strong> {{ movie.release_year }}</p>
+
+                        <p class="genre-pills">
+                            {% if movie.genres is string %}
+                            {% for g in movie.genres.split(',') %}
+                            <span class="pill">{{ g.strip() }}</span>
+                            {% endfor %}
+                            {% else %}
+                            {% for g in movie.genres %}
+                            <span class="pill">{{ g }}</span>
+                            {% endfor %}
+                            {% endif %}
+                        </p>
+
+                        {% if not movie.is_match %}
+                        <p class="match-bar-label">
+                            <strong>🔥 Match</strong>
+                            <span>{{ movie.similarity_score }}</span>
+                        </p>
+                        <div class="match-bar">
+                            <div class="match-bar-fill" data-match="{{ movie.similarity_score }}"></div>
+                        </div>
+                        {% endif %}
+
+                        <hr>
+
+                        <p class="overview">
+
+                            {% if movie.overview %}
+
+                            {{ movie.overview }}
+
+                            {% else %}
+
+                            No overview available.
+
+                            {% endif %}
+
+                        </p>
+
+                        {% endif %}
+
+                    </div>
+
+                {% if movie.title != "Movie Not Found" %}
+                </a>
+                {% endif %}
+                </div>
+
+                {% endfor %}
+
+            </div>
+
+        </section>
+
+        {% endif %}
+
+        <!-- Footer -->
+
+        <footer>
+
+            <p>
+
+                🎬 LUMA AI | AI-Powered Anime Recommendation System
+
+            </p>
+
+            <p>
+
+                Built with ❤️ using Python • Flask • Pandas • Scikit-Learn • TMDb API
+
+            </p>
+
+        </footer>
+
+    </div>
+
+    <button id="back-to-top" aria-label="Back to top">↑</button>
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+
+</html>

@@ -1,0 +1,29 @@
+<nav class="top-nav">
+    <a href="{{ url_for('home') }}" class="top-nav-logo">🎬 LUMA AI</a>
+
+    <div class="top-nav-links">
+        <a href="{{ url_for('home') }}" class="{{ 'is-active' if active_nav == 'movies' else '' }}">Movies</a>
+        <a href="{{ url_for('tv_home') }}" class="{{ 'is-active' if active_nav == 'tv' else '' }}">TV Series</a>
+        <a href="{{ url_for('anime_home') }}" class="{{ 'is-active' if active_nav == 'anime' else '' }}">Anime</a>
+    </div>
+
+    <div class="global-search">
+        <input
+            type="text"
+            id="global-search-input"
+            placeholder="Search across movies, TV & anime..."
+            autocomplete="off">
+        <div id="global-search-suggestions" class="suggestions"></div>
+    </div>
+
+    <div class="top-nav-auth">
+        {% if current_user %}
+        <a href="{{ url_for('profile') }}" class="nav-pill">👤 {{ current_user.username }}</a>
+        <a href="{{ url_for('logout') }}" class="nav-pill nav-pill--ghost">Log Out</a>
+        {% else %}
+        <a href="{{ url_for('login') }}" class="nav-pill nav-pill--ghost">Log In</a>
+        <a href="{{ url_for('signup') }}" class="nav-pill">Sign Up</a>
+        {% endif %}
+    </div>
+</nav>
+

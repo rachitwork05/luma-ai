@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Library | LUMA AI</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body data-logged-in="true">
+
+    {% include "_nav.html" %}
+
+    <div class="container">
+
+        <header class="profile-header">
+            <h1>👋 Hey, {{ current_user.username }}</h1>
+            <p>Here's what you're tracking on LUMA AI.</p>
+        </header>
+
+        <div class="stats profile-stats">
+
+            <div class="stat-card stat-card--pink">
+                <h2>✅</h2>
+                <h3>{{ stats.total_watched }}</h3>
+                <p>Watched</p>
+            </div>
+
+            <div class="stat-card stat-card--purple">
+                <h2>📌</h2>
+                <h3>{{ stats.total_wishlist }}</h3>
+                <p>Wishlist</p>
+            </div>
+
+            <div class="stat-card stat-card--cyan">
+                <h2>⏱️</h2>
+                <h3>{{ stats.total_hours | round(1) }}</h3>
+                <p>Hours Logged</p>
+            </div>
+
+            <div class="stat-card stat-card--yellow">
+                <h2>🎞️</h2>
+                <h3>{{ stats.total_episodes_watched }}</h3>
+                <p>Episodes Watched</p>
+            </div>
+
+        </div>
+
+        <section class="library-section">
+
+            <h2>✅ Watched</h2>
+
+            {% if watched %}
+            <div class="movie-grid reveal-grid">
+                {% for item in watched %}
+                {% include "_library_card.html" %}
+                {% endfor %}
+            </div>
+            {% else %}
+            <p class="empty-state">Nothing marked watched yet — go find something good 🍿</p>
+            {% endif %}
+
+        </section>
+
+        <section class="library-section">
+
+            <h2>📌 Wishlist</h2>
+
+            {% if wishlist %}
+            <div class="movie-grid reveal-grid">
+                {% for item in wishlist %}
+                {% include "_library_card.html" %}
+                {% endfor %}
+            </div>
+            {% else %}
+            <p class="empty-state">Your wishlist is empty — add something with the ♡ button on any title.</p>
+            {% endif %}
+
+        </section>
+
+        <footer>
+            <p>🎬 LUMA AI | AI-Powered Movie Recommendation System</p>
+        </footer>
+
+    </div>
+
+    <button id="back-to-top" aria-label="Back to top">↑</button>
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+
+</html>

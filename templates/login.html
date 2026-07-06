@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Log In | LUMA AI</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body data-logged-in="false">
+
+    {% include "_nav.html" %}
+
+    <div class="container auth-page">
+
+        <div class="auth-card">
+
+            <h1>Welcome back 👋</h1>
+            <p class="auth-subtitle">Log in to track what you're watching.</p>
+
+            {% if error %}
+            <div class="auth-error">{{ error }}</div>
+            {% endif %}
+
+            <form method="POST" class="auth-form">
+
+                <label>Username</label>
+                <input type="text" name="username" value="{{ username or '' }}" required autofocus>
+
+                <label>Password</label>
+                <input type="password" name="password" required>
+
+                <button type="submit" class="auth-submit">Log In</button>
+
+            </form>
+
+            <p class="auth-switch">New here? <a href="{{ url_for('signup') }}">Create an account</a></p>
+
+        </div>
+
+    </div>
+
+</body>
+
+</html>

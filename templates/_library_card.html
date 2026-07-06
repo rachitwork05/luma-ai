@@ -1,0 +1,62 @@
+<div class="movie-card reveal-card library-card">
+
+    <span class="type-badge type-badge--{{ item.content_type }}">
+        {% if item.content_type == 'movie' %}🎬 Movie
+        {% elif item.content_type == 'tv' %}📺 TV
+        {% else %}⛩️ Anime{% endif %}
+    </span>
+
+    <a href="
+        {%- if item.content_type == 'movie' -%}
+            {{ url_for('movie_detail', movie_id=item.content_id) }}
+        {%- elif item.content_type == 'tv' -%}
+            {{ url_for('tv_detail', show_id=item.content_id) }}
+        {%- else -%}
+            {{ url_for('anime_detail', anime_id=item.content_id) }}
+        {%- endif -%}
+    " class="movie-card-link movie-card-link--inner">
+
+        {% if item.poster %}
+        <img src="{{ item.poster }}" alt="{{ item.title }}" class="poster" loading="lazy">
+        {% else %}
+        <div class="poster">🎬 No Poster</div>
+        {% endif %}
+
+        <div class="movie-info">
+            <h3>{{ item.title }}</h3>
+        </div>
+
+    </a>
+
+    <div class="library-card-controls" data-content-type="{{ item.content_type }}" data-id="{{ item.content_id }}" data-title="{{ item.title }}" data-poster="{{ item.poster or '' }}">
+
+        {% if item.content_type in ['tv', 'anime'] %}
+        <label class="progress-label">
+            Episodes
+            <input type="number" min="0" class="episodes-input" value="{{ item.episodes_watched or 0 }}"
+                   {% if item.total_episodes %} max="{{ item.total_episodes }}"{% endif %}>
+            {% if item.total_episodes %}<span>/ {{ item.total_episodes }}</span>{% endif %}
+        </label>
+        {% if item.total_episodes %}
+        <div class="match-bar">
+            <div class="match-bar-fill" style="width: {{ ((item.episodes_watched or 0) / item.total_episodes * 100) | round(0) }}%"></div>
+        </div>
+        {% endif %}
+        {% else %}
+        <label class="progress-label">
+            Hours watched
+            <input type="number" min="0" step="0.5" class="hours-input" value="{{ item.hours_watched or 0 }}">
+        </label>
+        {% endif %}
+
+        <div class="library-card-actions">
+            <button class="save-progress-btn">💾 Save</button>
+            {% if item.status == 'wishlist' %}
+            <button class="mark-watched-btn">✅ Mark Watched</button>
+            {% endif %}
+            <button class="remove-item-btn">🗑️</button>
+        </div>
+
+    </div>
+
+</div>

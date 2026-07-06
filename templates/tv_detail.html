@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ movie.title }} | LUMA AI</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body data-logged-in="{{ 'true' if current_user else 'false' }}">
+
+    {% include "_nav.html" %}
+
+    <div class="container">
+
+        <nav class="detail-nav">
+            <a href="{{ url_for('home') }}" class="back-link">← Back to LUMA AI</a>
+        </nav>
+
+        {% if movie.backdrop %}
+        <div class="detail-backdrop" style="background-image:url('{{ movie.backdrop }}');">
+            <div class="detail-backdrop-fade"></div>
+        </div>
+        {% endif %}
+
+        <section class="detail-hero{% if movie.backdrop %} detail-hero--with-backdrop{% endif %}">
+
+            <div class="detail-poster">
+
+                {% if movie.poster %}
+                <img src="{{ movie.poster }}" alt="{{ movie.title }}">
+                {% else %}
+                <div class="poster detail-poster-placeholder">🎬 No Poster Available</div>
+                {% endif %}
+
+            </div>
+
+            <div class="detail-info">
+
+                <h1>{{ movie.title }}</h1>
+
+                <div class="detail-meta">
+
+                    <div class="rating-ring rating-ring--inline rating-ring--lg" data-score="{{ movie.vote_average }}">
+                        <svg viewBox="0 0 40 40">
+                            <circle class="ring-bg" cx="20" cy="20" r="17"></circle>
+                            <circle class="ring-fill" cx="20" cy="20" r="17"></circle>
+                        </svg>
+                        <span>{{ movie.vote_average }}</span>
+                    </div>
+
+                    <span class="meta-chip">📅 {{ movie.release_year }}</span>
+
+                    {% if movie.vote_count %}
+                    <span class="meta-chip">🗳️ {{ movie.vote_count }} votes</span>
+                    {% endif %}
+
+                    {% if movie.original_language %}
+                    <span class="meta-chip">🌍 {{ movie.original_language|upper }}</span>
+                    {% endif %}
+
+                    {% if movie.popularity %}
+                    <span class="meta-chip">🔥 {{ movie.popularity }} popularity</span>
+                    {% endif %}
+
+                </div>
+
+                <p class="genre-pills detail-genre-pills">
+                    {% for g in movie.genres %}
+                    <span class="pill">{{ g }}</span>
+                    {% endfor %}
+                </p>
+
+                <h2 class="detail-subheading">Overview</h2>
+
+                <p class="overview detail-overview">
+                    {{ movie.overview if movie.overview else "No overview available." }}
+                </p>
+
+                {% include "_detail_actions.html" %}
+
+            </div>
+
+        </section>
+
+        {% if movie.similar_movies %}
+
+        <section class="recommendation-section">
+
+            <h2>You Might Also Like</h2>
+
+            <div class="movie-grid reveal-grid">
+
+                {% for similar in movie.similar_movies %}
+
+                <a href="{{ url_for('tv_detail', show_id=similar.id) }}" class="movie-card-link">
+                    <div class="movie-card reveal-card">
+
+                        {% if similar.poster %}
+                        <img src="{{ similar.poster }}" alt="{{ similar.title }}" class="poster" loading="lazy">
+                        {% else %}
+                        <div class="poster">🎬 No Poster Available</div>
+                        {% endif %}
+
+                        <div class="rating-ring" data-score="{{ similar.vote_average }}">
+                            <svg viewBox="0 0 40 40">
+                                <circle class="ring-bg" cx="20" cy="20" r="17"></circle>
+                                <circle class="ring-fill" cx="20" cy="20" r="17"></circle>
+                            </svg>
+                            <span>{{ similar.vote_average }}</span>
+                        </div>
+
+                        <div class="movie-info">
+                            <h3>{{ similar.title }}</h3>
+                            <p>📅 {{ similar.release_year }}</p>
+                        </div>
+
+                    </div>
+                </a>
+
+                {% endfor %}
+
+            </div>
+
+        </section>
+
+        {% endif %}
+
+        <footer>
+            <p>🎬 LUMA AI | AI-Powered Movie Recommendation System</p>
+            <p>Built with ❤️ using Python • Flask • Pandas • Scikit-Learn • TMDb API</p>
+        </footer>
+
+    </div>
+
+    <button id="back-to-top" aria-label="Back to top">↑</button>
+
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+
+</html>

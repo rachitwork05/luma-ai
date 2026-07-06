@@ -1,0 +1,28 @@
+# Secrets
+.env
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+*.egg-info/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Generated data & trained models (large, reproducible via notebooks — don't commit)
+data/*.csv
+data/*.json
+models/*.pkl
+
+# Logs
+logs/*.log
+
+# User accounts database (generated at runtime)
+instance/
+
+# OS / editor
+.DS_Store
+.vscode/
+.idea/

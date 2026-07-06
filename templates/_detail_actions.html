@@ -1,0 +1,36 @@
+<div class="detail-actions"
+     data-content-type="{{ movie.content_type }}"
+     data-id="{{ movie.id }}"
+     data-title="{{ movie.title }}"
+     data-poster="{{ movie.poster or '' }}"
+     data-total-episodes="{{ movie.total_episodes or '' }}"
+     data-current-status="{{ library_item.status if library_item else '' }}">
+
+    <button class="detail-wishlist-btn{% if library_item %} is-active{% endif %}">
+        {% if library_item %}💜 On Wishlist{% else %}♡ Add to Wishlist{% endif %}
+    </button>
+
+    <button class="detail-watched-btn{% if library_item and library_item.status == 'watched' %} is-active{% endif %}">
+        {% if library_item and library_item.status == 'watched' %}✅ Watched{% else %}👁️ Mark as Watched{% endif %}
+    </button>
+
+    {% if library_item and library_item.status == 'watched' %}
+    <div class="detail-progress">
+        {% if movie.content_type in ['tv', 'anime'] %}
+        <label>
+            Episodes watched
+            <input type="number" min="0" class="episodes-input" value="{{ library_item.episodes_watched or 0 }}"
+                   {% if movie.total_episodes %} max="{{ movie.total_episodes }}"{% endif %}>
+            {% if movie.total_episodes %}<span> / {{ movie.total_episodes }}</span>{% endif %}
+        </label>
+        {% else %}
+        <label>
+            Hours watched
+            <input type="number" min="0" step="0.5" class="hours-input" value="{{ library_item.hours_watched or 0 }}">
+        </label>
+        {% endif %}
+        <button class="save-progress-btn">💾 Save Progress</button>
+    </div>
+    {% endif %}
+
+</div>
