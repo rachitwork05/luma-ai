@@ -14,15 +14,22 @@ required, so it works well even with no user history.
 
 - 🔍 **Content-based recommendations** for movies, TV series, and anime, each with an independently
   trained similarity model
+- ✨ **"Ask LUMA" natural-language search** — describe what you want in plain English (e.g. "something
+  like Breaking Bad but funnier, not too violent") and an LLM (Claude, via the Anthropic API) parses
+  it into structured intent, which is then matched against the real dataset by the existing TF-IDF
+  recommender. The LLM only interprets the request — it never invents recommendations, so results
+  are always real titles that exist in the catalog. Falls back to plain keyword matching if no API
+  key is configured.
 - 🌐 **Global search** in the nav bar — search across all three categories at once and jump
   straight to a title's detail page
+- 👤 **User accounts** with a personal wishlist, watched tracking, and episode/hours progress logging
 - 🎞️ **Per-title detail pages** with backdrop banner, rating, genres, and a "You might also like"
   section
 - 📊 **Dashboard stats** (catalog size, languages, genres, average rating) computed live from the
   loaded dataset
 - ⚡ **Debounced, keyboard-navigable autocomplete** on every search box
-- 🎨 Consistent dark UI with animated rating rings, genre pills, and scroll-reveal cards across all
-  three categories
+- 🎨 Colorful, glassmorphic UI with animated rating rings, genre pills, and scroll-reveal cards across
+  all three categories
 
 ---
 

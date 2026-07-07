@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ask LUMA | LUMA AI</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body data-logged-in="{{ 'true' if current_user else 'false' }}">
+
+    {% include "_nav.html" %}
+
+    <div class="container">
+
+        <header>
+            <h1>✨ Ask LUMA</h1>
+            <p>Describe what you're in the mood for, in your own words.</p>
+        </header>
+
+        <section class="search-box ask-box">
+
+            <form action="{{ url_for('ask_search') }}" method="POST" class="ask-form">
+
+                <div class="search-wrap ask-wrap">
+                    <textarea
+                        name="query"
+                        class="ask-input"
+                        placeholder="e.g. something like Breaking Bad but funnier, not too violent"
+                        rows="2"
+                        required>{{ query_text if query_text else '' }}</textarea>
+                </div>
+
+                <button type="submit" class="recommend-btn">
+                    <span class="btn-label">✨ Ask</span>
+                    <span class="btn-spinner" aria-hidden="true"></span>
+                </button>
+
+            </form>
+
+            {% if not query_text %}
+            <div class="example-chips">
+                <button type="button" class="chip" data-fill="A slow-burn mystery like Gone Girl but less violent">A slow-burn mystery like Gone Girl but less violent</button>
+                <button type="button" class="chip" data-fill="Something funny with time travel">Something funny with time travel</button>
+                <button type="button" class="chip" data-fill="A highly rated anime with a strong female lead">A highly rated anime with a strong female lead</button>
+                <button type="button" class="chip" data-fill="A feel-good TV series for a rainy day">A feel-good TV series for a rainy day</button>
+            </div>
+            {% endif %}
+
+        </section>
+
+        {% if query_text %}
+
+        <section class="recommendation-section">
+
+            {% if parsed %}
+            <div class="understood-panel">
+                <span class="understood-label">
+                    {% if parsed.llm_used %}🧠 Here's what I understood{% else %}🔍 Searching by keywords{% endif %}
+                </span>
+                <div class="understood-tags">
+                    {% if parsed.content_type %}<span class="pill">{{ parsed.content_type|upper }}</span>{% endif %}
+                    {% if parsed.reference_title %}<span class="pill">Like: {{ parsed.reference_title }}</span>{% endif %}
+                    {% if parsed.search_terms %}<span class="pill">{{ parsed.search_terms }}</span>{% endif %}
+                    {% if parsed.exclude_terms %}{% for t in parsed.exclude_terms %}<span class="pill pill--exclude">No {{ t }}</span>{% endfor %}{% endif %}
+                    {% if parsed.min_rating %}<span class="pill">⭐ {{ parsed.min_rating }}+</span>{% endif %}
+                </div>
+                {% if not parsed.llm_used %}
+                <p class="understood-hint">Add an ANTHROPIC_API_KEY to .env for smarter natural-language understanding.</p>
+                {% endif %}
+            </div>
+            {% endif %}
+
+            <h2>Results for "{{ query_text }}"</h2>
+
+            {% if results %}
+            <div class="movie-grid reveal-grid">
+
+                {% for item in results %}
+                <a href="{{ item.detail_url }}" class="movie-card-link">
+                    <div class="movie-card reveal-card">
+
+                        <span class="type-badge type-badge--{{ item.content_type }}">
+                            {% if item.content_type == 'movie' %}🎬{% elif item.content_type == 'tv' %}📺{% else %}⛩️{% endif %}
+                        </span>
+
+                        {% if item.poster %}
+                        <img src="{{ item.poster }}" alt="{{ item.title }}" class="poster" loading="lazy">
+                        {% else %}
+                        <div class="poster">No Poster</div>
+                        {% endif %}
+
+                        <div class="rating-ring" data-score="{{ item.vote_average }}">
+                            <svg viewBox="0 0 40 40">
+                                <circle class="ring-bg" cx="20" cy="20" r="17"></circle>
+                                <circle class="ring-fill" cx="20" cy="20" r="17"></circle>
+                            </svg>
+                            <span>{{ item.vote_average }}</span>
+                        </div>
+
+                        <div class="movie-info">
+                            <h3>{{ item.title }}</h3>
+                            <p>📅 {{ item.release_year }}</p>
+                        </div>
+
+                    </div>
+                </a>
+                {% endfor %}
+
+            </div>
+            {% else %}
+            <p class="empty-state">Nothing matched well enough — try describing it a little differently.</p>
+            {% endif %}
+
+        </section>
+
+        {% endif %}
+
+        <footer>
+            <p>✨ Ask LUMA understands your request with Claude, then finds real matches with LUMA's content-based recommender.</p>
+        </footer>
+
+    </div>
+
+    <button id="back-to-top" aria-label="Back to top">↑</button>
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+
+</html>

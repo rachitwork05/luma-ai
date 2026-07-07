@@ -23,7 +23,8 @@ class ContentRecommender:
     serves search / recommend / detail lookups against it."""
 
     def __init__(self, prefix, model_file="recommendation_model.pkl",
-                 matrix_file="tfidf_matrix.pkl", indices_file="movie_indices.pkl"):
+                 matrix_file="tfidf_matrix.pkl", indices_file="movie_indices.pkl",
+                 vectorizer_file="tfidf_vectorizer.pkl"):
         self.prefix = prefix
 
         with open(MODELS_DIR / model_file, "rb") as f:
@@ -34,6 +35,16 @@ class ContentRecommender:
 
         with open(MODELS_DIR / indices_file, "rb") as f:
             self.indices = pickle.load(f)
+
+        # Needed to vectorize free-text queries (e.g. from the "Ask LUMA"
+        # natural-language search) into the same space as self.matrix.
+        # Wrapped in try/except so older setups without this file saved
+        # don't crash on import -- text-query search just won't work.
+        self.vectorizer = None
+        vectorizer_path = MODELS_DIR / vectorizer_file
+        if vectorizer_path.exists():
+            with open(vectorizer_path, "rb") as f:
+                self.vectorizer = pickle.load(f)
 
     @staticmethod
     def _image_url(path, base_url):
@@ -60,6 +71,31 @@ class ContentRecommender:
             "similarity_score": similarity_score,
             "total_episodes": total_episodes,
         }
+
+    def recommend_from_text(self, text, n=10, min_score=0.03):
+        """Vectorizes free-form text (e.g. mood/genre keywords extracted by
+        an LLM from a natural-language query) through the same fitted
+        TfidfVectorizer used at training time, then finds the closest
+        matches by cosine similarity. Used by the 'Ask LUMA' search, where
+        there's no single reference title to look up in self.indices.
+
+        Returns [] (not an error) if there's no vectorizer loaded or the
+        text is empty -- callers should handle an empty list gracefully.
+        """
+        if not text or self.vectorizer is None:
+            return []
+
+        text_vector = self.vectorizer.transform([text])
+        scores = cosine_similarity(text_vector, self.matrix).flatten()
+
+        top_indices = scores.argsort()[::-1][:n]
+        results = []
+        for i in top_indices:
+            if scores[i] < min_score:
+                continue
+            results.append(self._to_card_dict(self.df.iloc[i], similarity_score=round(float(scores[i]), 3)))
+
+        return results
 
     def get_id_by_title(self, title):
         """Case-insensitive exact title match -> id, or None if no exact match.
@@ -191,6 +227,7 @@ _movie_recommender = ContentRecommender(
     model_file="recommendation_model.pkl",
     matrix_file="tfidf_matrix.pkl",
     indices_file="movie_indices.pkl",
+    vectorizer_file="tfidf_vectorizer.pkl",
 )
 
 
@@ -219,6 +256,7 @@ _tv_recommender = ContentRecommender(
     model_file="tv_recommendation_model.pkl",
     matrix_file="tv_tfidf_matrix.pkl",
     indices_file="tv_indices.pkl",
+    vectorizer_file="tv_tfidf_vectorizer.pkl",
 )
 
 
@@ -247,6 +285,7 @@ _anime_recommender = ContentRecommender(
     model_file="anime_recommendation_model.pkl",
     matrix_file="anime_tfidf_matrix.pkl",
     indices_file="anime_indices.pkl",
+    vectorizer_file="anime_tfidf_vectorizer.pkl",
 )
 
 

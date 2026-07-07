@@ -11,6 +11,7 @@ from app.recommender import (
     _movie_recommender, _tv_recommender, _anime_recommender,
 )
 from app import database as db
+from app.query_parser import parse_natural_query
 from config import SECRET_KEY
 
 import random
@@ -58,11 +59,14 @@ def inject_globals():
     """Makes `active_nav` and `current_user` available in every template."""
     tv_endpoints = {"tv_home", "tv_recommend", "tv_detail", "tv_search"}
     anime_endpoints = {"anime_home", "anime_recommend", "anime_detail", "anime_search"}
+    ask_endpoints = {"ask_home", "ask_search"}
 
     if request.endpoint in tv_endpoints:
         active_nav = "tv"
     elif request.endpoint in anime_endpoints:
         active_nav = "anime"
+    elif request.endpoint in ask_endpoints:
+        active_nav = "ask"
     else:
         active_nav = "movies"
 
@@ -329,6 +333,86 @@ def api_global_search():
         r["url"] = url_builders[r["content_type"]](r)
 
     return results
+
+
+# ===============================
+# Ask LUMA (natural language search)
+# ===============================
+
+_RECOMMENDER_BY_TYPE = {
+    "movie": _movie_recommender,
+    "tv": _tv_recommender,
+    "anime": _anime_recommender,
+}
+
+_DETAIL_URL_BUILDERS = {
+    "movie": lambda r: url_for("movie_detail", movie_id=r["id"]),
+    "tv": lambda r: url_for("tv_detail", show_id=r["id"]),
+    "anime": lambda r: url_for("anime_detail", anime_id=r["id"]),
+}
+
+
+@app.route("/ask")
+def ask_home():
+    return render_template("ask.html")
+
+
+@app.route("/ask/search", methods=["POST"])
+def ask_search():
+
+    query_text = request.form.get("query", "").strip()
+
+    if not query_text:
+        return render_template("ask.html")
+
+    parsed = parse_natural_query(query_text)
+
+    if parsed.get("error"):
+        logger.warning(f"Ask LUMA query parsing issue: {parsed['error']}")
+
+    content_type = parsed.get("content_type") or "movie"
+    recommender = _RECOMMENDER_BY_TYPE.get(content_type, _movie_recommender)
+
+    results = []
+
+    # If a specific reference title was named and it's an exact match in
+    # this category, use the existing search_and_recommend flow (shows the
+    # matched title itself + similar ones). Otherwise fall back to vectorizing
+    # the extracted search terms directly.
+    reference_title = parsed.get("reference_title")
+    if reference_title and recommender.get_id_by_title(reference_title) is not None:
+        results = recommender.search_and_recommend(reference_title, n=8)
+    else:
+        search_terms = parsed.get("search_terms") or query_text
+        results = recommender.recommend_from_text(search_terms, n=8)
+
+    # Soft post-filter: drop results whose genres/overview mention excluded terms
+    exclude_terms = [t.lower() for t in (parsed.get("exclude_terms") or [])]
+    if exclude_terms and results:
+        def is_excluded(item):
+            haystack = " ".join(item.get("genres") or []).lower() + " " + (item.get("overview") or "").lower()
+            return any(term in haystack for term in exclude_terms)
+        results = [r for r in results if r.get("title") != "Movie Not Found" and not is_excluded(r)]
+
+    # Optional min_rating filter
+    min_rating = parsed.get("min_rating")
+    if min_rating:
+        results = [r for r in results if (r.get("vote_average") or 0) >= min_rating]
+
+    for r in results:
+        if r.get("title") != "Movie Not Found":
+            r["detail_url"] = _DETAIL_URL_BUILDERS[r["content_type"]](r)
+
+    logger.info(f"Ask LUMA query: '{query_text}' -> content_type={content_type}, "
+                f"reference={reference_title}, {len(results)} results")
+
+    return render_template(
+        "ask.html",
+        query_text=query_text,
+        parsed=parsed,
+        content_type=content_type,
+        results=results,
+    )
 
 
 # ===============================

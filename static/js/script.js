@@ -147,6 +147,17 @@ document.addEventListener("DOMContentLoaded", function () {
 
     document.querySelectorAll(".recommend-form").forEach(initSearchForm);
 
+    // Ask LUMA example chips
+    document.querySelectorAll(".chip[data-fill]").forEach(function (chip) {
+        chip.addEventListener("click", function () {
+            const textarea = document.querySelector(".ask-input");
+            if (textarea) {
+                textarea.value = chip.dataset.fill;
+                textarea.focus();
+            }
+        });
+    });
+
     /* ---------- Global nav search (searches movies + TV + anime at once) ---------- */
 
     function initGlobalSearch() {

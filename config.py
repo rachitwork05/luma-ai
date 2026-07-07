@@ -18,12 +18,32 @@ load_dotenv()
 TMDB_API_KEY = os.getenv("TMDB_API_KEY", "")
 TMDB_BASE_URL = "https://api.themoviedb.org/3"
 
+# "Ask LUMA" natural-language search provider.
+#   "ollama"    -- free, local, no API key (default). Needs Ollama installed
+#                  and running on your machine: https://ollama.com
+#   "anthropic" -- higher quality, but costs money per request after the
+#                  initial trial credit. Needs ANTHROPIC_API_KEY below.
+LLM_PROVIDER = os.getenv("LLM_PROVIDER", "ollama")
+
+OLLAMA_URL = os.getenv("OLLAMA_URL", "http://localhost:11434")
+OLLAMA_MODEL = os.getenv("OLLAMA_MODEL", "llama3.2:1b")
+
+ANTHROPIC_API_KEY = os.getenv("ANTHROPIC_API_KEY", "")
+
 SECRET_KEY = os.getenv("SECRET_KEY", "")
 
 if not TMDB_API_KEY:
     print(
         "WARNING: TMDB_API_KEY is not set. Copy .env.example to .env and "
         "add your TMDb API key before running the data collection notebooks."
+    )
+
+if LLM_PROVIDER == "anthropic" and not ANTHROPIC_API_KEY:
+    print(
+        "NOTE: LLM_PROVIDER is set to 'anthropic' but ANTHROPIC_API_KEY is "
+        "not set. The 'Ask LUMA' natural-language search will fall back to "
+        "plain keyword matching. Either add a key, or switch LLM_PROVIDER "
+        "back to 'ollama' (free, no key needed -- see .env.example)."
     )
 
 if not SECRET_KEY:
