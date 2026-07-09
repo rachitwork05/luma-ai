@@ -10,6 +10,7 @@ prefix, then add one line here — no new recommendation logic needed.
 """
 
 import pickle
+import ast
 from pathlib import Path
 from sklearn.metrics.pairwise import cosine_similarity
 
@@ -29,6 +30,18 @@ class ContentRecommender:
 
         with open(MODELS_DIR / model_file, "rb") as f:
             self.df = pickle.load(f)
+
+        # Defensive fix: if this dataframe was ever saved to CSV and reloaded
+        # somewhere in the pipeline, list columns like "genres" come back as
+        # their STRING representation (e.g. "['Action', 'Drama']"), not real
+        # lists. isinstance(x, list) then silently fails everywhere, which is
+        # exactly what caused "0 Genres" on the stats dashboard. Re-parse any
+        # such column that's still a string here, once, at load time.
+        for col in ("genres", "studios"):
+            if col in self.df.columns:
+                self.df[col] = self.df[col].apply(
+                    lambda v: ast.literal_eval(v) if isinstance(v, str) else v
+                )
 
         with open(MODELS_DIR / matrix_file, "rb") as f:
             self.matrix = pickle.load(f)

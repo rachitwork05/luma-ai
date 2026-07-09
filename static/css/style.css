@@ -470,7 +470,16 @@ header p{
 }
 
 .stat-card h2{
-    font-size:38px;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    height:38px;
+}
+
+.stat-card .stat-icon svg{
+    width:34px;
+    height:34px;
+    color:var(--text-secondary);
 }
 
 .stat-card h3{
@@ -492,6 +501,11 @@ header p{
 .stat-card--purple h3{ background:linear-gradient(135deg, var(--purple), var(--violet)); -webkit-background-clip:text; background-clip:text; }
 .stat-card--cyan h3{ background:linear-gradient(135deg, var(--cyan), var(--lime)); -webkit-background-clip:text; background-clip:text; }
 .stat-card--yellow h3{ background:linear-gradient(135deg, var(--yellow), var(--orange)); -webkit-background-clip:text; background-clip:text; }
+
+.stat-card--pink .stat-icon svg{ color:var(--pink); }
+.stat-card--purple .stat-icon svg{ color:var(--purple); }
+.stat-card--cyan .stat-icon svg{ color:var(--cyan); }
+.stat-card--yellow .stat-icon svg{ color:var(--yellow); }
 
 /* =========================
       MOVIE GRID / CARD
